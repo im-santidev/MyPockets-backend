@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: mypockets
+  profiles:
+    default: ${MP_PROFILE}
+  config:
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${MP_DB_HOST}:${MP_DB_PORT}/${MP_DB_NAME}
+    username: ${MP_DB_USER}
+    password: ${MP_DB_PASSWORD}
+  jpa:
+    properties:
+      "[hibernate.jdbc.time_zone]": UTC
+server:
+  servlet:
+    context-path: ${MP_CONTEXT_PATH}
+  port: ${MP_SERVER_PORT}
+app:
+  version: "@project.version@"
