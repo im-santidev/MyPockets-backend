@@ -18,3 +18,5 @@ server:
   port: ${MP_SERVER_PORT}
 app:
   version: "@project.version@"
+  cors:
+    allowed-origins: ${MP_CORS_ALLOWED_ORIGINS:}

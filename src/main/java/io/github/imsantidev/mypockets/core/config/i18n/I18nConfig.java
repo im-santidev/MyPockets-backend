@@ -15,6 +15,7 @@ public class I18nConfig {
     /**
      * Configures the message source for internationalization.
      * Loads messages from the "messages" resource bundle and sets the default encoding to UTF-8.
+     * Unsupported locales use the base bundle (Spanish) instead of the server's system locale.
      * @return
      */
     @Bean
@@ -23,6 +24,7 @@ public class I18nConfig {
                 new ReloadableResourceBundleMessageSource();
         ms.setBasename("classpath:messages/messages");
         ms.setDefaultEncoding("UTF-8");
+        ms.setFallbackToSystemLocale(false);
         return ms;
     }
 

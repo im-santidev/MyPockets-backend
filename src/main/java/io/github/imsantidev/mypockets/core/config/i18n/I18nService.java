@@ -1,5 +1,7 @@
 package io.github.imsantidev.mypockets.core.config.i18n;
 
+import java.util.Locale;
+
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
@@ -22,10 +24,17 @@ public class I18nService {
      * @return the localized message
      */
     public String get(String key, Object... args) {
-        return messageSource.getMessage(
-                key,
-                args,
-                LocaleContextHolder.getLocale()
-        );
+        return get(LocaleContextHolder.getLocale(), key, args);
+    }
+
+    /**
+     * Get the message for an explicit locale, for code that runs outside Spring MVC's request handling.
+     * @param locale the locale of the message
+     * @param key the key of the message
+     * @param args the arguments to be replaced in the message
+     * @return the localized message
+     */
+    public String get(Locale locale, String key, Object... args) {
+        return messageSource.getMessage(key, args, locale);
     }
 }
