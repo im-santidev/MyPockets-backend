@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -29,14 +30,16 @@ public class SecurityRESTConfig {
 
     private final SecurityErrorHandler securityErrorHandler;
     private final CorsProperties corsProperties;
+    private final JwtAuthenticationConverter jwtAuthenticationConverter;
 
     /**
      * Defines the security rules applied to every HTTP request.
      * <ul>
      *   <li>Disables CSRF protection, since the API does not use cookies for authentication.</li>
      *   <li>Applies the CORS rules defined in {@link #corsConfigurationSource()}.</li>
-     *   <li>Allows public access to {@code GET /app/version} and {@code POST /auth/register}; any other
-     *       endpoint requires authentication.</li>
+     *   <li>Allows public access to {@code GET /app/version}, {@code POST /auth/register} and
+     *       {@code POST /auth/login}; any other endpoint requires authentication.</li>
+     *   <li>Authenticates requests with the JWT sent in the {@code Authorization} header.</li>
      *   <li>Allows internal error dispatches, so the original error status is not replaced by a 401.
      *       Direct requests to {@code /error} still require authentication.</li>
      *   <li>Returns 401 and 403 errors with the same format as the rest of the API.</li>
@@ -56,8 +59,14 @@ public class SecurityRESTConfig {
                 auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
                 auth.requestMatchers(HttpMethod.GET, "/app/version").permitAll();
                 auth.requestMatchers(HttpMethod.POST, "/auth/register").permitAll();
+                auth.requestMatchers(HttpMethod.POST, "/auth/login").permitAll();
                 auth.anyRequest().authenticated();
             }
+            )
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
+                .authenticationEntryPoint(securityErrorHandler)
+                .accessDeniedHandler(securityErrorHandler)
             )
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint(securityErrorHandler)

@@ -6,4 +6,12 @@
   "name": "app.cors.allowed-origins",
   "type": "java.util.List<java.lang.String>",
   "description": "Exact web origins allowed to call the API from a browser"
+}, {
+  "name": "app.jwt.secret",
+  "type": "java.lang.String",
+  "description": "Key used to sign and verify the access tokens, at least 32 bytes"
+}, {
+  "name": "app.jwt.access-token-ttl",
+  "type": "java.time.Duration",
+  "description": "How long an access token is valid"
 }]}
