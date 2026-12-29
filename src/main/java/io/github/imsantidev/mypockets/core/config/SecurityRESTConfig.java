@@ -35,7 +35,8 @@ public class SecurityRESTConfig {
      * <ul>
      *   <li>Disables CSRF protection, since the API does not use cookies for authentication.</li>
      *   <li>Applies the CORS rules defined in {@link #corsConfigurationSource()}.</li>
-     *   <li>Allows public access to {@code GET /app/version}; any other endpoint requires authentication.</li>
+     *   <li>Allows public access to {@code GET /app/version} and {@code POST /auth/register}; any other
+     *       endpoint requires authentication.</li>
      *   <li>Allows internal error dispatches, so the original error status is not replaced by a 401.
      *       Direct requests to {@code /error} still require authentication.</li>
      *   <li>Returns 401 and 403 errors with the same format as the rest of the API.</li>
@@ -54,6 +55,7 @@ public class SecurityRESTConfig {
             .authorizeHttpRequests(auth -> {
                 auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
                 auth.requestMatchers(HttpMethod.GET, "/app/version").permitAll();
+                auth.requestMatchers(HttpMethod.POST, "/auth/register").permitAll();
                 auth.anyRequest().authenticated();
             }
             )
