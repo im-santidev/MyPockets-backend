@@ -1,0 +1,3046 @@
+{
+  "info": {
+    "name": "MyPockets - Reportes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ejecuta las carpetas en orden. La primera crea dos usuarios de prueba nuevos y guarda sus tokens, que caducan a los 15 minutos."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "password",
+      "value": "Prueba-12345"
+    },
+    {
+      "key": "emailA",
+      "value": ""
+    },
+    {
+      "key": "emailB",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenB",
+      "value": ""
+    },
+    {
+      "key": "banco",
+      "value": ""
+    },
+    {
+      "key": "tarjeta",
+      "value": ""
+    },
+    {
+      "key": "dolares",
+      "value": ""
+    },
+    {
+      "key": "vieja",
+      "value": ""
+    },
+    {
+      "key": "prendas",
+      "value": ""
+    },
+    {
+      "key": "zapatos",
+      "value": ""
+    },
+    {
+      "key": "alimento",
+      "value": ""
+    },
+    {
+      "key": "nomina",
+      "value": ""
+    },
+    {
+      "key": "anuladaOid",
+      "value": ""
+    },
+    {
+      "key": "hoy",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Preparación",
+      "item": [
+        {
+          "name": "1.1 Registrar usuario A → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = Date.now();",
+                  "pm.collectionVariables.set('emailA', `a${id}@example.com`);",
+                  "pm.collectionVariables.set('emailB', `b${id}@example.com`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Prueba\",\n  \"lastName\": \"A\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 Registrar usuario B → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Prueba\",\n  \"lastName\": \"B\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 Login usuario A → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('token', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 Login usuario B → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('tokenB', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.5 Crear cuenta Banco → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('banco', pm.response.json().oid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Banco\",\n  \"type\": \"BANK\",\n  \"currency\": \"COP\",\n  \"initialBalance\": 1000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.6 Crear cuenta Tarjeta → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('tarjeta', pm.response.json().oid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tarjeta\",\n  \"type\": \"CREDIT_CARD\",\n  \"currency\": \"COP\",\n  \"initialBalance\": -100000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.7 Crear cuenta Dólares → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('dolares', pm.response.json().oid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dólares\",\n  \"type\": \"BANK\",\n  \"currency\": \"USD\",\n  \"initialBalance\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.8 Crear cuenta Vieja → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('vieja', pm.response.json().oid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vieja\",\n  \"type\": \"CASH\",\n  \"currency\": \"COP\",\n  \"initialBalance\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.9 Archivar cuenta Vieja → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accounts/{{vieja}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.10 Crear categoría Vestuario → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('prendas', pm.response.json().subcategories.find(s => s.name === 'Prendas').oid);",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('zapatos', pm.response.json().subcategories.find(s => s.name === 'Zapatos').oid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vestuario\",\n  \"subcategories\": [\n    \"Prendas\",\n    \"Zapatos\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.11 Crear categoría Mascotas → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('alimento', pm.response.json().subcategories.find(s => s.name === 'Alimento').oid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mascotas\",\n  \"subcategories\": [\n    \"Alimento\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.12 Crear categoría Sueldo → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('nomina', pm.response.json().subcategories.find(s => s.name === 'Nómina').oid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sueldo\",\n  \"subcategories\": [\n    \"Nómina\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Movimientos de 2025",
+      "item": [
+        {
+          "name": "2.1 Octubre: gasto 90.000 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EXPENSE\",\n  \"date\": \"2025-10-10\",\n  \"amount\": 90000,\n  \"sourceAccountOid\": \"{{banco}}\",\n  \"subcategoryOid\": \"{{prendas}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 Noviembre: ingreso 1.000.000 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"INCOME\",\n  \"date\": \"2025-11-05\",\n  \"amount\": 1000000,\n  \"destinationAccountOid\": \"{{banco}}\",\n  \"subcategoryOid\": \"{{nomina}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 Noviembre: gasto 200.000 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EXPENSE\",\n  \"date\": \"2025-11-10\",\n  \"amount\": 200000,\n  \"sourceAccountOid\": \"{{banco}}\",\n  \"subcategoryOid\": \"{{prendas}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.4 Noviembre: gasto 100.000 después del 15 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EXPENSE\",\n  \"date\": \"2025-11-20\",\n  \"amount\": 100000,\n  \"sourceAccountOid\": \"{{banco}}\",\n  \"subcategoryOid\": \"{{zapatos}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.5 Diciembre: ingreso 1.200.000 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"INCOME\",\n  \"date\": \"2025-12-01\",\n  \"amount\": 1200000,\n  \"destinationAccountOid\": \"{{banco}}\",\n  \"subcategoryOid\": \"{{nomina}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.6 Diciembre: compra con tarjeta 200.000 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EXPENSE\",\n  \"date\": \"2025-12-05\",\n  \"amount\": 200000,\n  \"sourceAccountOid\": \"{{tarjeta}}\",\n  \"subcategoryOid\": \"{{prendas}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.7 Diciembre: reembolso 80.000 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test(\"Es un reembolso\", () => pm.expect(pm.response.json().type).to.eql('REFUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"REFUND\",\n  \"date\": \"2025-12-08\",\n  \"amount\": 80000,\n  \"destinationAccountOid\": \"{{tarjeta}}\",\n  \"subcategoryOid\": \"{{prendas}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.8 Diciembre: gasto 60.000 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EXPENSE\",\n  \"date\": \"2025-12-10\",\n  \"amount\": 60000,\n  \"sourceAccountOid\": \"{{banco}}\",\n  \"subcategoryOid\": \"{{zapatos}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.9 Diciembre: pago de tarjeta 150.000 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TRANSFER\",\n  \"date\": \"2025-12-12\",\n  \"amount\": 150000,\n  \"sourceAccountOid\": \"{{banco}}\",\n  \"destinationAccountOid\": \"{{tarjeta}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.10 Diciembre: 400.000 COP a 100 USD → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TRANSFER\",\n  \"date\": \"2025-12-14\",\n  \"amount\": 400000,\n  \"sourceAccountOid\": \"{{banco}}\",\n  \"destinationAccountOid\": \"{{dolares}}\",\n  \"destinationAmount\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.11 Diciembre: gasto que se anula → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('anuladaOid', pm.response.json().oid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EXPENSE\",\n  \"date\": \"2025-12-15\",\n  \"amount\": 999999,\n  \"sourceAccountOid\": \"{{banco}}\",\n  \"subcategoryOid\": \"{{prendas}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.12 Anular el gasto → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Queda anulado\", () => pm.expect(pm.response.json().active).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions/{{anuladaOid}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.13 Diciembre: gasto 30.000 después del 15 → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EXPENSE\",\n  \"date\": \"2025-12-20\",\n  \"amount\": 30000,\n  \"sourceAccountOid\": \"{{banco}}\",\n  \"subcategoryOid\": \"{{alimento}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.14 Diciembre: gasto 20 USD → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EXPENSE\",\n  \"date\": \"2025-12-20\",\n  \"amount\": 20,\n  \"sourceAccountOid\": \"{{dolares}}\",\n  \"subcategoryOid\": \"{{prendas}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Reembolsos inválidos",
+      "item": [
+        {
+          "name": "3.1 Reembolso con cuenta de origen → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"Un reembolso necesita una cuenta de destino y no lleva cuenta de origen\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"REFUND\",\n  \"date\": \"2025-12-08\",\n  \"amount\": 1000,\n  \"sourceAccountOid\": \"{{banco}}\",\n  \"destinationAccountOid\": \"{{tarjeta}}\",\n  \"subcategoryOid\": \"{{prendas}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.2 Reembolso sin cuenta → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"Un reembolso necesita una cuenta de destino y no lleva cuenta de origen\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"REFUND\",\n  \"date\": \"2025-12-08\",\n  \"amount\": 1000,\n  \"subcategoryOid\": \"{{prendas}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.3 Reembolso sin subcategoría → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"Los ingresos, los gastos y los reembolsos necesitan una subcategoría\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"REFUND\",\n  \"date\": \"2025-12-08\",\n  \"amount\": 1000,\n  \"destinationAccountOid\": \"{{tarjeta}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Resumen",
+      "item": [
+        {
+          "name": "4.1 Del 1 al 15 de diciembre → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Fecha from\", () => pm.expect(pm.response.json().from).to.eql('2025-12-01'));",
+                  "pm.test(\"Fecha to\", () => pm.expect(pm.response.json().to).to.eql('2025-12-15'));",
+                  "pm.test(\"Fecha previousFrom\", () => pm.expect(pm.response.json().previousFrom).to.eql('2025-11-01'));",
+                  "pm.test(\"Fecha previousTo\", () => pm.expect(pm.response.json().previousTo).to.eql('2025-11-15'));",
+                  "pm.test(\"COP: available\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').available).to.eql(2210000));",
+                  "pm.test(\"COP: debt\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').debt).to.eql(70000));",
+                  "pm.test(\"COP: netWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').netWorth).to.eql(2140000));",
+                  "pm.test(\"COP: monthsCovered\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').monthsCovered).to.eql(11.3));",
+                  "pm.test(\"COP: income\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').income).to.eql(1200000));",
+                  "pm.test(\"COP: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').expense).to.eql(180000));",
+                  "pm.test(\"COP: savings\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').savings).to.eql(1020000));",
+                  "pm.test(\"COP: savingsRate\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').savingsRate).to.eql(85));",
+                  "pm.test(\"COP: previousIncome\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').previousIncome).to.eql(1000000));",
+                  "pm.test(\"COP: previousExpense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').previousExpense).to.eql(200000));",
+                  "pm.test(\"COP: previousSavings\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').previousSavings).to.eql(800000));",
+                  "pm.test(\"COP: incomeChange\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').incomeChange).to.eql(20));",
+                  "pm.test(\"COP: expenseChange\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').expenseChange).to.eql(-10));",
+                  "pm.test(\"USD: available\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').available).to.eql(150));",
+                  "pm.test(\"USD: debt\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').debt).to.eql(0));",
+                  "pm.test(\"USD: netWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').netWorth).to.eql(150));",
+                  "pm.test(\"USD: monthsCovered\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').monthsCovered).to.eql(null));",
+                  "pm.test(\"USD: income\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').income).to.eql(0));",
+                  "pm.test(\"USD: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').expense).to.eql(0));",
+                  "pm.test(\"USD: savingsRate\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').savingsRate).to.eql(null));",
+                  "pm.test(\"USD: incomeChange\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').incomeChange).to.eql(null));",
+                  "pm.test(\"USD: expenseChange\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').expenseChange).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=2025-12-01&to=2025-12-15"
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 Diciembre completo → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Fecha previousFrom\", () => pm.expect(pm.response.json().previousFrom).to.eql('2025-11-01'));",
+                  "pm.test(\"Fecha previousTo\", () => pm.expect(pm.response.json().previousTo).to.eql('2025-11-30'));",
+                  "pm.test(\"COP: available\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').available).to.eql(2180000));",
+                  "pm.test(\"COP: debt\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').debt).to.eql(70000));",
+                  "pm.test(\"COP: netWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').netWorth).to.eql(2110000));",
+                  "pm.test(\"COP: monthsCovered\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').monthsCovered).to.eql(10.9));",
+                  "pm.test(\"COP: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').expense).to.eql(210000));",
+                  "pm.test(\"COP: previousExpense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').previousExpense).to.eql(300000));",
+                  "pm.test(\"COP: expenseChange\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').expenseChange).to.eql(-30));",
+                  "pm.test(\"USD: available\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').available).to.eql(130));",
+                  "pm.test(\"USD: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').expense).to.eql(20));",
+                  "pm.test(\"USD: monthsCovered\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').monthsCovered).to.eql(6.5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=2025-12-01&to=2025-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "4.3 Noviembre completo contra octubre completo → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Fecha previousFrom\", () => pm.expect(pm.response.json().previousFrom).to.eql('2025-10-01'));",
+                  "pm.test(\"Fecha previousTo\", () => pm.expect(pm.response.json().previousTo).to.eql('2025-10-31'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=2025-11-01&to=2025-11-30"
+          },
+          "response": []
+        },
+        {
+          "name": "4.4 Período que no empieza el día 1 → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Fecha previousFrom\", () => pm.expect(pm.response.json().previousFrom).to.eql('2025-11-30'));",
+                  "pm.test(\"Fecha previousTo\", () => pm.expect(pm.response.json().previousTo).to.eql('2025-12-09'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=2025-12-10&to=2025-12-19"
+          },
+          "response": []
+        },
+        {
+          "name": "4.5 Solo reembolso: gasto negativo → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"COP: income\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').income).to.eql(0));",
+                  "pm.test(\"COP: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').expense).to.eql(-80000));",
+                  "pm.test(\"COP: savings\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').savings).to.eql(80000));",
+                  "pm.test(\"COP: savingsRate\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').savingsRate).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=2025-12-08&to=2025-12-08"
+          },
+          "response": []
+        },
+        {
+          "name": "4.6 Solo fecha final → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Fecha from\", () => pm.expect(pm.response.json().from).to.eql('2025-12-01'));",
+                  "pm.test(\"Fecha to\", () => pm.expect(pm.response.json().to).to.eql('2025-12-15'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?to=2025-12-15"
+          },
+          "response": []
+        },
+        {
+          "name": "4.7 Sin fechas: mes actual → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Termina hoy\", () => pm.expect(pm.response.json().to).to.eql(pm.collectionVariables.get('hoy')));",
+                  "pm.test(\"Empieza el día 1\", () => pm.expect(pm.response.json().from).to.eql(pm.collectionVariables.get('hoy').slice(0, 8) + '01'));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('hoy', new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary"
+          },
+          "response": []
+        },
+        {
+          "name": "4.8 Fecha final futura: se usa hoy → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Termina hoy\", () => pm.expect(pm.response.json().to).to.eql(pm.collectionVariables.get('hoy')));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('hoy', new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=2025-12-01&to=2999-01-01"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Categorías",
+      "item": [
+        {
+          "name": "5.1 Gastos de diciembre → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tipo por defecto\", () => pm.expect(pm.response.json().type).to.eql('EXPENSE'));",
+                  "pm.test(\"Monedas separadas\", () => pm.expect(pm.response.json().currencies.map(c => c.currency)).to.eql(['COP', 'USD']));",
+                  "pm.test(\"Total COP\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').total).to.eql(210000));",
+                  "pm.test(\"Total USD\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').total).to.eql(20));",
+                  "pm.test(\"De mayor a menor, sin ingresos\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories.map(c => c.name)).to.eql(['Vestuario', 'Mascotas']));",
+                  "pm.test(\"Vestuario: total\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].total).to.eql(180000));",
+                  "pm.test(\"Vestuario: percentage\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].percentage).to.eql(85.7));",
+                  "pm.test(\"Vestuario: transactionCount\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].transactionCount).to.eql(3));",
+                  "pm.test(\"Mascotas: total\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[1].total).to.eql(30000));",
+                  "pm.test(\"Mascotas: percentage\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[1].percentage).to.eql(14.3));",
+                  "pm.test(\"Mascotas: transactionCount\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[1].transactionCount).to.eql(1));",
+                  "pm.test(\"Prendas: name\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].subcategories[0].name).to.eql('Prendas'));",
+                  "pm.test(\"Prendas: total\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].subcategories[0].total).to.eql(120000));",
+                  "pm.test(\"Prendas: percentage\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].subcategories[0].percentage).to.eql(57.1));",
+                  "pm.test(\"Prendas: transactionCount\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].subcategories[0].transactionCount).to.eql(2));",
+                  "pm.test(\"Zapatos: name\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].subcategories[1].name).to.eql('Zapatos'));",
+                  "pm.test(\"Zapatos: total\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].subcategories[1].total).to.eql(60000));",
+                  "pm.test(\"Zapatos: percentage\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].subcategories[1].percentage).to.eql(28.6));",
+                  "pm.test(\"Zapatos: transactionCount\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].subcategories[1].transactionCount).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-01&to=2025-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "5.2 Ingresos de diciembre → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Solo hay COP\", () => pm.expect(pm.response.json().currencies.map(c => c.currency)).to.eql(['COP']));",
+                  "pm.test(\"No incluye el reembolso\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').total).to.eql(1200000));",
+                  "pm.test(\"Solo Sueldo\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories.map(c => c.name)).to.eql(['Sueldo']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-01&to=2025-12-31&type=INCOME"
+          },
+          "response": []
+        },
+        {
+          "name": "5.3 Solo reembolso: total negativo → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Total negativo\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').total).to.eql(-80000));",
+                  "pm.test(\"Sin porcentaje\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').categories[0].percentage).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-08&to=2025-12-08"
+          },
+          "response": []
+        },
+        {
+          "name": "5.4 Solo transferencias: vacío → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sin monedas\", () => pm.expect(pm.response.json().currencies).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-12&to=2025-12-14"
+          },
+          "response": []
+        },
+        {
+          "name": "5.5 Sin fechas: mes actual → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Termina hoy\", () => pm.expect(pm.response.json().to).to.eql(pm.collectionVariables.get('hoy')));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('hoy', new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories"
+          },
+          "response": []
+        },
+        {
+          "name": "5.6 Restaurar el gasto anulado → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions/{{anuladaOid}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.7 El gasto restaurado cuenta → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Total COP\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').total).to.eql(1209999));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-01&to=2025-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "5.8 Anular el gasto otra vez → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/transactions/{{anuladaOid}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.9 El gasto anulado no cuenta → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Total COP\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').total).to.eql(210000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-01&to=2025-12-31"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Mensual",
+      "item": [
+        {
+          "name": "6.1 Año 2025 → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Año\", () => pm.expect(pm.response.json().year).to.eql(2025));",
+                  "pm.test(\"Doce meses\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months.map(m => m.month)).to.eql([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]));",
+                  "pm.test(\"COP: openingNetWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').openingNetWorth).to.eql(910000));",
+                  "pm.test(\"COP: income\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').income).to.eql(2200000));",
+                  "pm.test(\"COP: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').expense).to.eql(600000));",
+                  "pm.test(\"COP: savings\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').savings).to.eql(1600000));",
+                  "pm.test(\"COP: savingsRate\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').savingsRate).to.eql(72.7));",
+                  "pm.test(\"Enero: income\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[0].income).to.eql(0));",
+                  "pm.test(\"Enero: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[0].expense).to.eql(0));",
+                  "pm.test(\"Enero: netWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[0].netWorth).to.eql(910000));",
+                  "pm.test(\"Octubre: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[9].expense).to.eql(90000));",
+                  "pm.test(\"Octubre: savings\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[9].savings).to.eql(-90000));",
+                  "pm.test(\"Octubre: netWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[9].netWorth).to.eql(820000));",
+                  "pm.test(\"Noviembre: income\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[10].income).to.eql(1000000));",
+                  "pm.test(\"Noviembre: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[10].expense).to.eql(300000));",
+                  "pm.test(\"Noviembre: netWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[10].netWorth).to.eql(1520000));",
+                  "pm.test(\"Diciembre: income\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[11].income).to.eql(1200000));",
+                  "pm.test(\"Diciembre: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[11].expense).to.eql(210000));",
+                  "pm.test(\"Diciembre: savings\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[11].savings).to.eql(990000));",
+                  "pm.test(\"Diciembre: savingsRate\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[11].savingsRate).to.eql(82.5));",
+                  "pm.test(\"Diciembre: netWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months[11].netWorth).to.eql(2110000));",
+                  "pm.test(\"USD: openingNetWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').openingNetWorth).to.eql(50));",
+                  "pm.test(\"USD: income\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').income).to.eql(0));",
+                  "pm.test(\"USD: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').expense).to.eql(20));",
+                  "pm.test(\"USD: savingsRate\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').savingsRate).to.eql(null));",
+                  "pm.test(\"Diciembre USD: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').months[11].expense).to.eql(20));",
+                  "pm.test(\"Diciembre USD: netWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'USD').months[11].netWorth).to.eql(130));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/monthly?year=2025"
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 Año sin movimientos → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"COP: openingNetWorth\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').openingNetWorth).to.eql(910000));",
+                  "pm.test(\"COP: income\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').income).to.eql(0));",
+                  "pm.test(\"COP: expense\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').expense).to.eql(0));",
+                  "pm.test(\"COP: savingsRate\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').savingsRate).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/monthly?year=2024"
+          },
+          "response": []
+        },
+        {
+          "name": "6.3 Sin año: el actual → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Año actual\", () => pm.expect(pm.response.json().year).to.eql(Number(pm.collectionVariables.get('hoy').slice(0, 4))));",
+                  "pm.test(\"Empieza con el cierre anterior\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').openingNetWorth).to.eql(2110000));",
+                  "pm.test(\"Los meses futuros van vacíos, los demás no\", () => pm.expect(pm.response.json().currencies.find(c => c.currency === 'COP').months.every(m => (m.netWorth === null && m.income === null) === (m.month > Number(pm.collectionVariables.get('hoy').slice(5, 7))))).to.eql(true));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('hoy', new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/monthly"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Datos inválidos",
+      "item": [
+        {
+          "name": "7.1 Resumen: inicio posterior al final → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"La fecha inicial no puede ser futura, posterior a la final ni anterior a 1900\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=2025-12-31&to=2025-12-01"
+          },
+          "response": []
+        },
+        {
+          "name": "7.2 Resumen: inicio futuro → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"La fecha inicial no puede ser futura, posterior a la final ni anterior a 1900\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=2999-01-01"
+          },
+          "response": []
+        },
+        {
+          "name": "7.3 Resumen: inicio anterior a 1900 → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"La fecha inicial no puede ser futura, posterior a la final ni anterior a 1900\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=1899-12-31&to=2025-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "7.4 Resumen: fecha mal escrita → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=31-12-2025"
+          },
+          "response": []
+        },
+        {
+          "name": "7.5 Categorías: inicio posterior al final → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"La fecha inicial no puede ser futura, posterior a la final ni anterior a 1900\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-31&to=2025-12-01"
+          },
+          "response": []
+        },
+        {
+          "name": "7.6 Categorías: inicio futuro → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"La fecha inicial no puede ser futura, posterior a la final ni anterior a 1900\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2999-01-01"
+          },
+          "response": []
+        },
+        {
+          "name": "7.7 Categorías: inicio anterior a 1900 → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"La fecha inicial no puede ser futura, posterior a la final ni anterior a 1900\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=1899-12-31&to=2025-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "7.8 Categorías: fecha mal escrita → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=31-12-2025"
+          },
+          "response": []
+        },
+        {
+          "name": "7.9 Tipo transferencia → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-01&to=2025-12-31&type=TRANSFER"
+          },
+          "response": []
+        },
+        {
+          "name": "7.10 Tipo reembolso → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-01&to=2025-12-31&type=REFUND"
+          },
+          "response": []
+        },
+        {
+          "name": "7.11 Año futuro → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"El año no puede ser futuro ni anterior a 1900\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/monthly?year=2999"
+          },
+          "response": []
+        },
+        {
+          "name": "7.12 Año anterior a 1900 → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"El año no puede ser futuro ni anterior a 1900\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/monthly?year=1899"
+          },
+          "response": []
+        },
+        {
+          "name": "7.13 Año que no es un número → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/monthly?year=abc"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8. Seguridad",
+      "item": [
+        {
+          "name": "8.1 B no ve datos de A: resumen → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sin monedas\", () => pm.expect(pm.response.json().currencies).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary?from=2025-12-01&to=2025-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "8.2 B no ve datos de A: categorías → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sin monedas\", () => pm.expect(pm.response.json().currencies).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories?from=2025-12-01&to=2025-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "8.3 B no ve datos de A: mensual → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sin monedas\", () => pm.expect(pm.response.json().currencies).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/monthly?year=2025"
+          },
+          "response": []
+        },
+        {
+          "name": "8.4 Sin token: resumen → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/summary"
+          },
+          "response": []
+        },
+        {
+          "name": "8.5 Sin token: categorías → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/categories"
+          },
+          "response": []
+        },
+        {
+          "name": "8.6 Sin token: mensual → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/monthly"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

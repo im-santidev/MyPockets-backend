@@ -1708,7 +1708,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Responde 400', () => pm.response.to.have.status(400));",
-                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"Los ingresos y los gastos necesitan una subcategoría\"));"
+                  "pm.test(\"Mensaje esperado\", () => pm.expect(pm.response.json().message).to.eql(\"Los ingresos, los gastos y los reembolsos necesitan una subcategoría\"));"
                 ]
               }
             }

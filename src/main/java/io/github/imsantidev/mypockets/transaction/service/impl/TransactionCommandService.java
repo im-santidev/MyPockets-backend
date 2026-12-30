@@ -121,6 +121,7 @@ public class TransactionCommandService implements ITransactionCommandService {
                 case INCOME -> "error.transaction.incomeAccounts";
                 case EXPENSE -> "error.transaction.expenseAccounts";
                 case TRANSFER -> "error.transaction.transferAccounts";
+                case REFUND -> "error.transaction.refundAccounts";
             });
         }
         if (type == TransactionType.TRANSFER && data.sourceAccountOid().equals(data.destinationAccountOid())) {

@@ -51,7 +51,8 @@ public class TransactionEntity {
     /**
      * Data that each type must and must not have:
      * <ul>
-     * <li>{@code INCOME}: destination account and subcategory; no source account or destination amount.</li>
+     * <li>{@code INCOME} and {@code REFUND}: destination account and subcategory; no source account or
+     * destination amount.</li>
      * <li>{@code EXPENSE}: source account and subcategory; no destination account or destination amount.</li>
      * <li>{@code TRANSFER}: source and destination accounts, which must be different; no subcategory. The
      * destination amount is optional.</li>
@@ -60,7 +61,7 @@ public class TransactionEntity {
      * destination amount is present when the currencies differ, because they are in another table.
      */
     static final String TYPE_DATA_CHECK = """
-            (type = 'INCOME' and source_account_oid is null and destination_account_oid is not null \
+            (type in ('INCOME', 'REFUND') and source_account_oid is null and destination_account_oid is not null \
             and subcategory_oid is not null and destination_amount is null) \
             or (type = 'EXPENSE' and source_account_oid is not null and destination_account_oid is null \
             and subcategory_oid is not null and destination_amount is null) \
@@ -84,7 +85,7 @@ public class TransactionEntity {
     private TransactionType type;
 
     /**
-     * Account the money leaves. Missing in an income.
+     * Account the money leaves. Missing in an income or a refund.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "source_account_oid")

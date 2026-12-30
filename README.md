@@ -1,6 +1,6 @@
 # MyPockets-backend
 
-REST API to manage personal finances: accounts, categories, and incomes, expenses and transfers in several currencies.
+REST API to manage personal finances: accounts, categories, and incomes, expenses, refunds and transfers in several currencies.
 
 Built with Java 21, Spring Boot 4, PostgreSQL 18 and Maven.
 

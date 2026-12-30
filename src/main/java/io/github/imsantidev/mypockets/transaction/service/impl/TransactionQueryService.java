@@ -3,6 +3,7 @@ package io.github.imsantidev.mypockets.transaction.service.impl;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -19,8 +20,11 @@ import io.github.imsantidev.mypockets.account.service.IAccountQueryService;
 import io.github.imsantidev.mypockets.core.config.StableSort;
 import io.github.imsantidev.mypockets.core.config.exception.MPException;
 import io.github.imsantidev.mypockets.transaction.entity.TransactionEntity;
+import io.github.imsantidev.mypockets.transaction.entity.TransactionType;
 import io.github.imsantidev.mypockets.transaction.model.AccountBalance;
 import io.github.imsantidev.mypockets.transaction.model.AccountMovementTotal;
+import io.github.imsantidev.mypockets.transaction.model.MonthlyTotal;
+import io.github.imsantidev.mypockets.transaction.model.SubcategoryTotal;
 import io.github.imsantidev.mypockets.transaction.model.TransactionFilter;
 import io.github.imsantidev.mypockets.transaction.repository.TransactionRepository;
 import io.github.imsantidev.mypockets.transaction.repository.TransactionSpecifications;
@@ -71,5 +75,18 @@ public class TransactionQueryService implements ITransactionQueryService {
                 .map(account -> new AccountBalance(account, account.getInitialBalance()
                         .add(movements.getOrDefault(account.getOid(), BigDecimal.ZERO))))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<MonthlyTotal> getMonthlyTotals(UUID userOid, LocalDate from, LocalDate to) {
+        return transactionRepository.sumByMonth(userOid, from, to);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<SubcategoryTotal> getSubcategoryTotals(UUID userOid, LocalDate from, LocalDate to,
+            Collection<TransactionType> types) {
+        return transactionRepository.sumBySubcategory(userOid, from, to, types);
     }
 }
