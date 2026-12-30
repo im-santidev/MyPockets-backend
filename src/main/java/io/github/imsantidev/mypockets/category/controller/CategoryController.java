@@ -24,6 +24,7 @@ import io.github.imsantidev.mypockets.category.dto.CreateCategoryRequest;
 import io.github.imsantidev.mypockets.category.entity.CategoryEntity;
 import io.github.imsantidev.mypockets.category.service.ICategoryCommandService;
 import io.github.imsantidev.mypockets.category.service.ICategoryQueryService;
+import io.github.imsantidev.mypockets.core.config.CurrentUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -42,7 +43,7 @@ public class CategoryController {
     public ResponseEntity<CategoryDto> create(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CreateCategoryRequest request) {
         CategoryEntity category = categoryCommandService.create(
-                currentUserOid(jwt), request.name(), request.subcategories());
+                CurrentUser.oid(jwt), request.name(), request.subcategories());
         return ResponseEntity.status(HttpStatus.CREATED).body(CategoryDto.fromEntity(category));
     }
 
@@ -52,7 +53,7 @@ public class CategoryController {
     @GetMapping
     public ResponseEntity<List<CategoryDto>> getAll(@AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "true") boolean active) {
-        List<CategoryDto> categories = categoryQueryService.getAll(currentUserOid(jwt), active).stream()
+        List<CategoryDto> categories = categoryQueryService.getAll(CurrentUser.oid(jwt), active).stream()
                 .map(CategoryDto::fromEntity)
                 .toList();
         return ResponseEntity.ok(categories);
@@ -60,14 +61,14 @@ public class CategoryController {
 
     @GetMapping("/{categoryOid}")
     public ResponseEntity<CategoryDto> getByOid(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID categoryOid) {
-        CategoryEntity category = categoryQueryService.findByOid(currentUserOid(jwt), categoryOid);
+        CategoryEntity category = categoryQueryService.findByOid(CurrentUser.oid(jwt), categoryOid);
         return ResponseEntity.ok(CategoryDto.fromEntity(category));
     }
 
     @PutMapping("/{categoryOid}")
     public ResponseEntity<CategoryDto> rename(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID categoryOid,
             @Valid @RequestBody CategoryNameRequest request) {
-        CategoryEntity category = categoryCommandService.rename(currentUserOid(jwt), categoryOid, request.name());
+        CategoryEntity category = categoryCommandService.rename(CurrentUser.oid(jwt), categoryOid, request.name());
         return ResponseEntity.ok(CategoryDto.fromEntity(category));
     }
 
@@ -75,11 +76,7 @@ public class CategoryController {
     public ResponseEntity<CategoryDto> changeStatus(@AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID categoryOid, @Valid @RequestBody CategoryStatusRequest request) {
         CategoryEntity category = categoryCommandService.changeStatus(
-                currentUserOid(jwt), categoryOid, request.active());
+                CurrentUser.oid(jwt), categoryOid, request.active());
         return ResponseEntity.ok(CategoryDto.fromEntity(category));
-    }
-
-    private static UUID currentUserOid(Jwt jwt) {
-        return UUID.fromString(jwt.getSubject());
     }
 }

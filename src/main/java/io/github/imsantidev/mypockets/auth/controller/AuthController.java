@@ -1,7 +1,5 @@
 package io.github.imsantidev.mypockets.auth.controller;
 
-import java.util.UUID;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,6 +19,7 @@ import io.github.imsantidev.mypockets.auth.dto.TokenResponse;
 import io.github.imsantidev.mypockets.auth.service.IAuthService;
 import io.github.imsantidev.mypockets.auth.service.ISessionService;
 import io.github.imsantidev.mypockets.auth.service.TokenPair;
+import io.github.imsantidev.mypockets.core.config.CurrentUser;
 import io.github.imsantidev.mypockets.user.dto.UserDto;
 import io.github.imsantidev.mypockets.user.entity.UserEntity;
 import jakarta.validation.Valid;
@@ -58,7 +57,7 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody RefreshTokenRequest request) {
-        sessionService.close(UUID.fromString(jwt.getSubject()), request.refreshToken());
+        sessionService.close(CurrentUser.oid(jwt), request.refreshToken());
         return ResponseEntity.noContent().build();
     }
 
@@ -68,7 +67,7 @@ public class AuthController {
     @PutMapping("/password")
     public ResponseEntity<Void> changePassword(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody ChangePasswordRequest request) {
-        authService.changePassword(UUID.fromString(jwt.getSubject()), request);
+        authService.changePassword(CurrentUser.oid(jwt), request);
         return ResponseEntity.noContent().build();
     }
 
@@ -77,7 +76,7 @@ public class AuthController {
      */
     @GetMapping("/me")
     public ResponseEntity<UserDto> me(@AuthenticationPrincipal Jwt jwt) {
-        UserEntity user = authService.getCurrentUser(UUID.fromString(jwt.getSubject()));
+        UserEntity user = authService.getCurrentUser(CurrentUser.oid(jwt));
         return ResponseEntity.ok(UserDto.fromEntity(user));
     }
 }

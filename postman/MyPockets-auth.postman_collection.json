@@ -2245,6 +2245,41 @@
             "url": "{{baseUrl}}/users"
           },
           "response": []
+        },
+        {
+          "name": "6.8 Ordenar por un campo inexistente → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessTokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "es"
+              }
+            ],
+            "url": "{{baseUrl}}/users?sort=noExiste"
+          },
+          "response": []
         }
       ]
     }

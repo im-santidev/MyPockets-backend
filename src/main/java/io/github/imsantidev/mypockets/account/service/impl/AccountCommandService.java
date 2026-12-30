@@ -51,7 +51,7 @@ public class AccountCommandService implements IAccountCommandService {
     @Transactional
     @Override
     public AccountEntity update(UUID userOid, UUID accountOid, String name, BigDecimal initialBalance) {
-        AccountEntity account = findOwned(userOid, accountOid);
+        AccountEntity account = findAndLock(userOid, accountOid);
         validateBalance(account.getType(), initialBalance);
         if (accountRepository.existsByUserOidAndNameIgnoreCaseAndOidNot(
                 userOid, AccountEntity.normalizeName(name), accountOid)) {
@@ -69,17 +69,18 @@ public class AccountCommandService implements IAccountCommandService {
     @Transactional
     @Override
     public AccountEntity changeStatus(UUID userOid, UUID accountOid, boolean active) {
-        AccountEntity account = findOwned(userOid, accountOid);
+        AccountEntity account = findAndLock(userOid, accountOid);
         account.setActive(active);
         return account;
     }
 
     /**
-     * Loads the account inside the current transaction. It does not use the query service because
-     * entities loaded in a read-only transaction would silently lose their changes.
+     * Loads the account inside the current transaction and locks it. Hibernate updates every column, so
+     * without the lock two simultaneous changes could undo each other. It does not use the query service
+     * because entities loaded in a read-only transaction would silently lose their changes.
      */
-    private AccountEntity findOwned(UUID userOid, UUID accountOid) {
-        return accountRepository.findByOidAndUserOid(accountOid, userOid)
+    private AccountEntity findAndLock(UUID userOid, UUID accountOid) {
+        return accountRepository.findWithLockByOidAndUserOid(accountOid, userOid)
                 .orElseThrow(() -> new MPException("error.account.notFound", HttpStatus.NOT_FOUND));
     }
 

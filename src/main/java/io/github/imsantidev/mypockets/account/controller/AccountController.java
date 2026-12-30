@@ -24,6 +24,7 @@ import io.github.imsantidev.mypockets.account.dto.UpdateAccountStatusRequest;
 import io.github.imsantidev.mypockets.account.entity.AccountEntity;
 import io.github.imsantidev.mypockets.account.service.IAccountCommandService;
 import io.github.imsantidev.mypockets.account.service.IAccountQueryService;
+import io.github.imsantidev.mypockets.core.config.CurrentUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -41,7 +42,7 @@ public class AccountController {
     @PostMapping
     public ResponseEntity<AccountDto> create(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CreateAccountRequest request) {
-        AccountEntity account = accountCommandService.create(currentUserOid(jwt), request.name(),
+        AccountEntity account = accountCommandService.create(CurrentUser.oid(jwt), request.name(),
                 request.type(), request.currency(), request.initialBalance());
         return ResponseEntity.status(HttpStatus.CREATED).body(AccountDto.fromEntity(account));
     }
@@ -52,7 +53,7 @@ public class AccountController {
     @GetMapping
     public ResponseEntity<List<AccountDto>> getAll(@AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "true") boolean active) {
-        List<AccountDto> accounts = accountQueryService.getAll(currentUserOid(jwt), active).stream()
+        List<AccountDto> accounts = accountQueryService.getAll(CurrentUser.oid(jwt), active).stream()
                 .map(AccountDto::fromEntity)
                 .toList();
         return ResponseEntity.ok(accounts);
@@ -60,14 +61,14 @@ public class AccountController {
 
     @GetMapping("/{accountOid}")
     public ResponseEntity<AccountDto> getByOid(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID accountOid) {
-        AccountEntity account = accountQueryService.findByOid(currentUserOid(jwt), accountOid);
+        AccountEntity account = accountQueryService.findByOid(CurrentUser.oid(jwt), accountOid);
         return ResponseEntity.ok(AccountDto.fromEntity(account));
     }
 
     @PutMapping("/{accountOid}")
     public ResponseEntity<AccountDto> update(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID accountOid,
             @Valid @RequestBody UpdateAccountRequest request) {
-        AccountEntity account = accountCommandService.update(currentUserOid(jwt), accountOid, request.name(),
+        AccountEntity account = accountCommandService.update(CurrentUser.oid(jwt), accountOid, request.name(),
                 request.initialBalance());
         return ResponseEntity.ok(AccountDto.fromEntity(account));
     }
@@ -75,11 +76,7 @@ public class AccountController {
     @PatchMapping("/{accountOid}/status")
     public ResponseEntity<AccountDto> changeStatus(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID accountOid,
             @Valid @RequestBody UpdateAccountStatusRequest request) {
-        AccountEntity account = accountCommandService.changeStatus(currentUserOid(jwt), accountOid, request.active());
+        AccountEntity account = accountCommandService.changeStatus(CurrentUser.oid(jwt), accountOid, request.active());
         return ResponseEntity.ok(AccountDto.fromEntity(account));
-    }
-
-    private static UUID currentUserOid(Jwt jwt) {
-        return UUID.fromString(jwt.getSubject());
     }
 }

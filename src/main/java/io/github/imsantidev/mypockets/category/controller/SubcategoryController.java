@@ -19,6 +19,7 @@ import io.github.imsantidev.mypockets.category.dto.CategoryStatusRequest;
 import io.github.imsantidev.mypockets.category.dto.SubcategoryDto;
 import io.github.imsantidev.mypockets.category.entity.SubcategoryEntity;
 import io.github.imsantidev.mypockets.category.service.ICategoryCommandService;
+import io.github.imsantidev.mypockets.core.config.CurrentUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -36,7 +37,7 @@ public class SubcategoryController {
     public ResponseEntity<SubcategoryDto> create(@AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID categoryOid, @Valid @RequestBody CategoryNameRequest request) {
         SubcategoryEntity subcategory = categoryCommandService.addSubcategory(
-                currentUserOid(jwt), categoryOid, request.name());
+                CurrentUser.oid(jwt), categoryOid, request.name());
         return ResponseEntity.status(HttpStatus.CREATED).body(SubcategoryDto.fromEntity(subcategory));
     }
 
@@ -45,7 +46,7 @@ public class SubcategoryController {
             @PathVariable UUID categoryOid, @PathVariable UUID subcategoryOid,
             @Valid @RequestBody CategoryNameRequest request) {
         SubcategoryEntity subcategory = categoryCommandService.renameSubcategory(
-                currentUserOid(jwt), categoryOid, subcategoryOid, request.name());
+                CurrentUser.oid(jwt), categoryOid, subcategoryOid, request.name());
         return ResponseEntity.ok(SubcategoryDto.fromEntity(subcategory));
     }
 
@@ -54,11 +55,7 @@ public class SubcategoryController {
             @PathVariable UUID categoryOid, @PathVariable UUID subcategoryOid,
             @Valid @RequestBody CategoryStatusRequest request) {
         SubcategoryEntity subcategory = categoryCommandService.changeSubcategoryStatus(
-                currentUserOid(jwt), categoryOid, subcategoryOid, request.active());
+                CurrentUser.oid(jwt), categoryOid, subcategoryOid, request.active());
         return ResponseEntity.ok(SubcategoryDto.fromEntity(subcategory));
-    }
-
-    private static UUID currentUserOid(Jwt jwt) {
-        return UUID.fromString(jwt.getSubject());
     }
 }

@@ -7,6 +7,7 @@ import java.util.Set;
 
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -92,9 +93,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles malformed request bodies and parameters of the wrong type.
+     * Handles malformed request bodies, parameters of the wrong type and sorting by an unknown field.
      */
-    @ExceptionHandler({ HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class })
+    @ExceptionHandler({ HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+            PropertyReferenceException.class })
     public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex, HttpServletRequest request) {
         // The exception message is not logged because it may contain values sent by the user
         log.warn("Bad request on {} {}: {}", request.getMethod(), request.getRequestURI(),
