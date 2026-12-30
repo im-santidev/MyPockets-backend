@@ -15,6 +15,7 @@ import io.github.imsantidev.mypockets.auth.dto.RegisterRequest;
 import io.github.imsantidev.mypockets.auth.service.IAuthService;
 import io.github.imsantidev.mypockets.auth.service.ISessionService;
 import io.github.imsantidev.mypockets.auth.service.TokenPair;
+import io.github.imsantidev.mypockets.category.service.ICategoryCommandService;
 import io.github.imsantidev.mypockets.core.config.exception.MPException;
 import io.github.imsantidev.mypockets.user.entity.UserEntity;
 import io.github.imsantidev.mypockets.user.service.IUserCommandService;
@@ -26,17 +27,19 @@ public class AuthService implements IAuthService {
     private final IUserCommandService userCommandService;
     private final IUserQueryService userQueryService;
     private final ISessionService sessionService;
+    private final ICategoryCommandService categoryCommandService;
     private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate transactionTemplate;
     //Hash compared when the email does not exist, so the response takes as long as with a real account.
     private final String dummyPasswordHash;
 
     public AuthService(IUserCommandService userCommandService, IUserQueryService userQueryService,
-            ISessionService sessionService, PasswordEncoder passwordEncoder,
-            TransactionTemplate transactionTemplate) {
+            ISessionService sessionService, ICategoryCommandService categoryCommandService,
+            PasswordEncoder passwordEncoder, TransactionTemplate transactionTemplate) {
         this.userCommandService = userCommandService;
         this.userQueryService = userQueryService;
         this.sessionService = sessionService;
+        this.categoryCommandService = categoryCommandService;
         this.passwordEncoder = passwordEncoder;
         this.transactionTemplate = transactionTemplate;
         this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
@@ -44,11 +47,16 @@ public class AuthService implements IAuthService {
 
     /**
      * Creates the account of a new user, who does not need to change the password because they chose it.
+     * The starter categories are saved in the same transaction, so a user never exists without them.
      */
     @Override
     public UserEntity register(RegisterRequest request) {
-        return userCommandService.create(
-                request.firstName(), request.lastName(), request.email(), request.password(), false);
+        return transactionTemplate.execute(status -> {
+            UserEntity user = userCommandService.create(
+                    request.firstName(), request.lastName(), request.email(), request.password(), false);
+            categoryCommandService.createDefaults(user.getOid());
+            return user;
+        });
     }
 
     /**
