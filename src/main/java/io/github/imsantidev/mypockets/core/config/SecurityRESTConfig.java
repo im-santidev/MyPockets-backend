@@ -31,14 +31,17 @@ public class SecurityRESTConfig {
     private final SecurityErrorHandler securityErrorHandler;
     private final CorsProperties corsProperties;
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
+    private final PasswordChangeAuthorizationManager passwordChangeAuthorizationManager;
 
     /**
      * Defines the security rules applied to every HTTP request.
      * <ul>
      *   <li>Disables CSRF protection, since the API does not use cookies for authentication.</li>
      *   <li>Applies the CORS rules defined in {@link #corsConfigurationSource()}.</li>
-     *   <li>Allows public access to {@code GET /app/version}, {@code POST /auth/register} and
-     *       {@code POST /auth/login}; any other endpoint requires authentication.</li>
+     *   <li>Allows public access to {@code GET /app/version}, {@code POST /auth/register},
+     *       {@code POST /auth/login} and {@code POST /auth/refresh}; any other endpoint requires authentication.</li>
+     *   <li>Limits users who must change their password to {@code PUT /auth/password}, {@code GET /auth/me}
+     *       and {@code POST /auth/logout}, besides the public endpoints.</li>
      *   <li>Authenticates requests with the JWT sent in the {@code Authorization} header.</li>
      *   <li>Allows internal error dispatches, so the original error status is not replaced by a 401.
      *       Direct requests to {@code /error} still require authentication.</li>
@@ -60,7 +63,11 @@ public class SecurityRESTConfig {
                 auth.requestMatchers(HttpMethod.GET, "/app/version").permitAll();
                 auth.requestMatchers(HttpMethod.POST, "/auth/register").permitAll();
                 auth.requestMatchers(HttpMethod.POST, "/auth/login").permitAll();
-                auth.anyRequest().authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/auth/refresh").permitAll();
+                auth.requestMatchers(HttpMethod.PUT, "/auth/password").authenticated();
+                auth.requestMatchers(HttpMethod.GET, "/auth/me").authenticated();
+                auth.requestMatchers(HttpMethod.POST, "/auth/logout").authenticated();
+                auth.anyRequest().access(passwordChangeAuthorizationManager);
             }
             )
             .oauth2ResourceServer(oauth2 -> oauth2

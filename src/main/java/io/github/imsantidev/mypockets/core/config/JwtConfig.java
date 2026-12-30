@@ -33,6 +33,11 @@ public class JwtConfig {
      */
     public static final String ROLE_CLAIM = "role";
 
+    /**
+     * Claim that tells whether the user must change the password before using the rest of the API.
+     */
+    public static final String MUST_CHANGE_PASSWORD_CLAIM = "mustChangePassword";
+
     private static final int MIN_SECRET_BYTES = 32;
     private static final String HMAC_ALGORITHM = "HmacSHA256";
     private static final String AUTHORITY_PREFIX = "ROLE_";

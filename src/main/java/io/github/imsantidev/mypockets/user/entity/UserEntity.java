@@ -92,6 +92,10 @@ public class UserEntity {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
+    public boolean isLocked(Instant moment) {
+        return lockedUntil != null && lockedUntil.isAfter(moment);
+    }
+
     public void setEmail(String email) {
         this.email = normalizeEmail(email);
     }

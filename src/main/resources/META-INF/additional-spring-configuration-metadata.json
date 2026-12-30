@@ -14,4 +14,8 @@
   "name": "app.jwt.access-token-ttl",
   "type": "java.time.Duration",
   "description": "How long an access token is valid"
+}, {
+  "name": "app.auth.refresh-token-ttl",
+  "type": "java.time.Duration",
+  "description": "How long a refresh token is valid"
 }]}

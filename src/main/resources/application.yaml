@@ -21,5 +21,7 @@ app:
   jwt:
     secret: ${MP_JWT_SECRET}
     access-token-ttl: 15m
+  auth:
+    refresh-token-ttl: 30d
   cors:
     allowed-origins: ${MP_CORS_ALLOWED_ORIGINS:}

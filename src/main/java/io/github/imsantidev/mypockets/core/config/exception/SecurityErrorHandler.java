@@ -44,12 +44,16 @@ public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDen
     }
 
     /**
-     * Handles requests from authenticated users without permission to access the endpoint.
+     * Handles requests from authenticated users without permission to access the endpoint, with a
+     * specific message for those who must change their password first.
      */
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
             AccessDeniedException ex) throws IOException {
-        write(request, response, HttpStatus.FORBIDDEN, "error.authorization.denied");
+        String messageKey = ex instanceof PasswordChangeRequiredException
+                ? "error.authorization.passwordChangeRequired"
+                : "error.authorization.denied";
+        write(request, response, HttpStatus.FORBIDDEN, messageKey);
     }
 
     private void write(HttpServletRequest request, HttpServletResponse response,

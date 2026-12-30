@@ -24,8 +24,8 @@ public class TokenService implements ITokenService {
     private final JwtProperties jwtProperties;
 
     /**
-     * Issues a signed access token. It only carries the user's id and role, because anyone holding
-     * the token can read its content.
+     * Issues a signed access token. It only carries the user's id, role and whether the password must
+     * be changed, because anyone holding the token can read its content.
      */
     @Override
     public Jwt issueAccessToken(UserEntity user) {
@@ -34,6 +34,7 @@ public class TokenService implements ITokenService {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(user.getOid().toString())
                 .claim(JwtConfig.ROLE_CLAIM, user.getRole().name())
+                .claim(JwtConfig.MUST_CHANGE_PASSWORD_CLAIM, user.isMustChangePassword())
                 .issuedAt(now)
                 .expiresAt(now.plus(jwtProperties.accessTokenTtl()))
                 .build();
