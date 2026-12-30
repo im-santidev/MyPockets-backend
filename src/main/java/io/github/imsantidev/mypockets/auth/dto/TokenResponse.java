@@ -4,7 +4,7 @@ import java.time.Duration;
 
 import org.springframework.security.oauth2.jwt.Jwt;
 
-import io.github.imsantidev.mypockets.auth.service.TokenPair;
+import io.github.imsantidev.mypockets.auth.model.TokenPair;
 
 /**
  * Tokens returned when a session is opened or renewed.

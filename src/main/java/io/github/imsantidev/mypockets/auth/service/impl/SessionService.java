@@ -14,11 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.github.imsantidev.mypockets.auth.entity.RefreshTokenEntity;
+import io.github.imsantidev.mypockets.auth.model.TokenPair;
 import io.github.imsantidev.mypockets.auth.properties.AuthProperties;
 import io.github.imsantidev.mypockets.auth.repository.RefreshTokenRepository;
 import io.github.imsantidev.mypockets.auth.service.ISessionService;
 import io.github.imsantidev.mypockets.auth.service.ITokenService;
-import io.github.imsantidev.mypockets.auth.service.TokenPair;
 import io.github.imsantidev.mypockets.core.config.exception.MPException;
 import io.github.imsantidev.mypockets.user.entity.UserEntity;
 import lombok.RequiredArgsConstructor;

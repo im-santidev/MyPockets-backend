@@ -1,4 +1,4 @@
-package io.github.imsantidev.mypockets.auth.service;
+package io.github.imsantidev.mypockets.auth.model;
 
 import org.springframework.security.oauth2.jwt.Jwt;
 

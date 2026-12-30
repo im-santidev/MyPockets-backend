@@ -2,6 +2,7 @@ package io.github.imsantidev.mypockets.auth.service;
 
 import java.util.UUID;
 
+import io.github.imsantidev.mypockets.auth.model.TokenPair;
 import io.github.imsantidev.mypockets.user.entity.UserEntity;
 
 public interface ISessionService {

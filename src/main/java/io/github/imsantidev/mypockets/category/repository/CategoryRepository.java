@@ -7,8 +7,10 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 import io.github.imsantidev.mypockets.category.entity.CategoryEntity;
+import io.github.imsantidev.mypockets.category.entity.SubcategoryEntity;
 import jakarta.persistence.LockModeType;
 
 /**
@@ -31,6 +33,16 @@ public interface CategoryRepository extends JpaRepository<CategoryEntity, UUID> 
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<CategoryEntity> findWithLockByOidAndUserOid(UUID categoryOid, UUID userOid);
+
+    /**
+     * Finds a subcategory together with its category, which is the one that knows the user.
+     */
+    @Query("""
+            select s from SubcategoryEntity s
+            join fetch s.category c
+            where s.oid = :subcategoryOid and c.user.oid = :userOid
+            """)
+    Optional<SubcategoryEntity> findSubcategoryByOidAndUserOid(UUID subcategoryOid, UUID userOid);
 
     boolean existsByUserOidAndNameIgnoreCase(UUID userOid, String categoryName);
 
