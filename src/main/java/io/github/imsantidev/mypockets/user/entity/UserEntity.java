@@ -30,11 +30,9 @@ public class UserEntity {
     private UUID oid;
 
     @Column(name = "first_name", length = 100, nullable = false)
-    @Setter
     private String firstName;
 
     @Column(name = "last_name", length = 100, nullable = false)
-    @Setter
     private String lastName;
 
     @Column(length = 254, nullable = false, unique = true)
@@ -94,10 +92,6 @@ public class UserEntity {
 
     public boolean isLocked(Instant moment) {
         return lockedUntil != null && lockedUntil.isAfter(moment);
-    }
-
-    public void setEmail(String email) {
-        this.email = normalizeEmail(email);
     }
 
 }

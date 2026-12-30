@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.github.imsantidev.mypockets.account.service.IAccountQueryService;
+import io.github.imsantidev.mypockets.core.config.StableSort;
 import io.github.imsantidev.mypockets.core.config.exception.MPException;
 import io.github.imsantidev.mypockets.transaction.entity.TransactionEntity;
 import io.github.imsantidev.mypockets.transaction.model.AccountBalance;
@@ -47,7 +48,8 @@ public class TransactionQueryService implements ITransactionQueryService {
     @Transactional(readOnly = true)
     @Override
     public Page<TransactionEntity> search(UUID userOid, TransactionFilter filter, Pageable pageable) {
-        return transactionRepository.findAll(TransactionSpecifications.matching(userOid, filter), pageable);
+        return transactionRepository.findAll(TransactionSpecifications.matching(userOid, filter),
+                StableSort.of(pageable));
     }
 
     /**

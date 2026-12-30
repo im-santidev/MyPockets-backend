@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.github.imsantidev.mypockets.core.config.StableSort;
 import io.github.imsantidev.mypockets.core.config.exception.MPException;
 import io.github.imsantidev.mypockets.user.entity.UserEntity;
 import io.github.imsantidev.mypockets.user.repository.UserRepository;
@@ -30,23 +31,16 @@ public class UserQueryService implements IUserQueryService {
 
     @Transactional(readOnly = true)
     @Override
-    public UserEntity findByOid(UUID oid) {
+    public UserEntity findByOid(UUID userOid) {
 
-        Optional<UserEntity> user = userRepository.findById(oid);
+        Optional<UserEntity> user = userRepository.findById(userOid);
         return user.orElseThrow(() -> new MPException("error.user.notFound", HttpStatus.NOT_FOUND));
     }
 
     @Transactional(readOnly = true)
     @Override
-    public boolean existsByEmail(String email) {
-        String normalizedEmail = UserEntity.normalizeEmail(email);
-        return userRepository.existsByEmail(normalizedEmail);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
     public Page<UserEntity> getAll(Pageable pageable) {
-        Page<UserEntity> userPage = userRepository.findAll(pageable);
+        Page<UserEntity> userPage = userRepository.findAll(StableSort.of(pageable));
         return userPage;
     }
 }

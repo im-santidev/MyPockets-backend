@@ -11,8 +11,7 @@ import io.github.imsantidev.mypockets.user.entity.UserEntity;
 public interface IUserQueryService {
 
     Optional<UserEntity> findByEmail(String email);
-    UserEntity findByOid(UUID oid);
-    boolean existsByEmail(String email);
+    UserEntity findByOid(UUID userOid);
     Page<UserEntity> getAll(Pageable pageable);
 
 }

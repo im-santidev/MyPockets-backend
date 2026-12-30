@@ -29,6 +29,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TransactionCommandService implements ITransactionCommandService {
 
+    /**
+     * Oldest accepted date. It catches typing mistakes such as the year 26 instead of 2026.
+     */
+    private static final LocalDate MIN_DATE = LocalDate.of(1900, 1, 1);
+
     private final TransactionRepository transactionRepository;
     private final IAccountQueryService accountQueryService;
     private final ICategoryQueryService categoryQueryService;
@@ -84,6 +89,9 @@ public class TransactionCommandService implements ITransactionCommandService {
         validateTypeData(data);
         if (data.date().isAfter(LocalDate.now(userZone))) {
             throw badRequest("error.transaction.futureDate");
+        }
+        if (data.date().isBefore(MIN_DATE)) {
+            throw badRequest("error.transaction.dateTooOld");
         }
 
         AccountEntity sourceAccount = findAccount(userOid, data.sourceAccountOid(), transaction);

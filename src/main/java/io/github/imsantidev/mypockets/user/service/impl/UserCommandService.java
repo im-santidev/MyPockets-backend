@@ -60,9 +60,9 @@ public class UserCommandService implements IUserCommandService {
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     @Override
-    public void registerFailedAttempt(UUID oid) {
+    public void registerFailedAttempt(UUID userOid) {
         Instant now = Instant.now();
-        UserEntity user = findAndLock(oid);
+        UserEntity user = findAndLock(userOid);
         if (user.isLocked(now)) {
             return;
         }
@@ -81,8 +81,8 @@ public class UserCommandService implements IUserCommandService {
      */
     @Transactional
     @Override
-    public boolean registerSuccessfulAttempt(UUID oid) {
-        UserEntity user = findAndLock(oid);
+    public boolean registerSuccessfulAttempt(UUID userOid) {
+        UserEntity user = findAndLock(userOid);
         if (user.isLocked(Instant.now())) {
             return false;
         }
@@ -96,9 +96,9 @@ public class UserCommandService implements IUserCommandService {
      */
     @Transactional
     @Override
-    public void changePassword(UUID oid, String newRawPassword) {
+    public void changePassword(UUID userOid, String newRawPassword) {
         String passwordHash = getHashPassword(newRawPassword);
-        UserEntity user = findAndLock(oid);
+        UserEntity user = findAndLock(userOid);
         user.setPasswordHash(passwordHash);
         user.setMustChangePassword(false);
     }
@@ -108,8 +108,8 @@ public class UserCommandService implements IUserCommandService {
      * already hold an older copy. That copy may come from a read-only transaction, in which case Hibernate
      * would silently ignore the changes, so it is made modifiable first.
      */
-    private UserEntity findAndLock(UUID oid) {
-        UserEntity user = userRepository.findById(oid)
+    private UserEntity findAndLock(UUID userOid) {
+        UserEntity user = userRepository.findById(userOid)
                 .orElseThrow(() -> new MPException("error.user.notFound", HttpStatus.NOT_FOUND));
         entityManager.unwrap(Session.class).setReadOnly(user, false);
         entityManager.refresh(user, LockModeType.PESSIMISTIC_WRITE);

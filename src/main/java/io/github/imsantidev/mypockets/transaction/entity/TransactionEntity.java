@@ -37,9 +37,9 @@ import lombok.Setter;
 @Entity
 @Table(name = "transactions",
         indexes = {
-                @Index(name = "ix_transactions_user_oid_date", columnList = "user_oid, date"),
-                @Index(name = "ix_transactions_source_account_oid", columnList = "source_account_oid"),
-                @Index(name = "ix_transactions_destination_account_oid", columnList = "destination_account_oid")
+                @Index(name = "idx_transactions_user_oid_date", columnList = "user_oid, date"),
+                @Index(name = "idx_transactions_source_account_oid", columnList = "source_account_oid"),
+                @Index(name = "idx_transactions_destination_account_oid", columnList = "destination_account_oid")
         },
         check = {
                 @CheckConstraint(name = "ck_transactions_amounts",

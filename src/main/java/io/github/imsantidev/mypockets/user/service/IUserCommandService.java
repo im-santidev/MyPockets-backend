@@ -7,7 +7,7 @@ import io.github.imsantidev.mypockets.user.entity.UserEntity;
 public interface IUserCommandService {
 
     UserEntity create(String firstName, String lastName, String email, String rawPassword, boolean mustChangePassword);
-    void registerFailedAttempt(UUID oid);
-    boolean registerSuccessfulAttempt(UUID oid);
-    void changePassword(UUID oid, String newRawPassword);
+    void registerFailedAttempt(UUID userOid);
+    boolean registerSuccessfulAttempt(UUID userOid);
+    void changePassword(UUID userOid, String newRawPassword);
 }
