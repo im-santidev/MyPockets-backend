@@ -1,6 +1,7 @@
 package io.github.imsantidev.mypockets.user.service.impl;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -19,6 +20,9 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class UserQueryService implements IUserQueryService {
+
+    private static final Set<String> SORTABLE_FIELDS = Set.of("firstName", "lastName", "email", "role", "active",
+            "mustChangePassword", "createdAt", "updatedAt");
 
     private final UserRepository userRepository;
 
@@ -40,7 +44,7 @@ public class UserQueryService implements IUserQueryService {
     @Transactional(readOnly = true)
     @Override
     public Page<UserEntity> getAll(Pageable pageable) {
-        Page<UserEntity> userPage = userRepository.findAll(StableSort.of(pageable));
+        Page<UserEntity> userPage = userRepository.findAll(StableSort.of(pageable, SORTABLE_FIELDS));
         return userPage;
     }
 }

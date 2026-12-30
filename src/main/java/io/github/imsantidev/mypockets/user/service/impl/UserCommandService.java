@@ -33,6 +33,17 @@ public class UserCommandService implements IUserCommandService {
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final Duration LOCK_DURATION = Duration.ofMinutes(15);
 
+    /**
+     * Locks the user until the transaction of the caller ends and returns its current data. Changes that
+     * must run one after another for the same user take this lock before any other, so they never block
+     * each other.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Override
+    public UserEntity lock(UUID userOid) {
+        return findAndLock(userOid);
+    }
+
     @Transactional
     @Override
     public UserEntity create(String firstName, String lastName, String email, String rawPassword, boolean mustChangePassword) {
@@ -106,12 +117,14 @@ public class UserCommandService implements IUserCommandService {
     /**
      * Locks the row of the user until the transaction ends and reloads it, since the request may
      * already hold an older copy. That copy may come from a read-only transaction, in which case Hibernate
-     * would silently ignore the changes, so it is made modifiable first.
+     * would silently ignore the changes, so it is made modifiable first. Pending changes are saved before
+     * reloading, or locking the same user twice in a transaction would discard them.
      */
     private UserEntity findAndLock(UUID userOid) {
         UserEntity user = userRepository.findById(userOid)
                 .orElseThrow(() -> new MPException("error.user.notFound", HttpStatus.NOT_FOUND));
         entityManager.unwrap(Session.class).setReadOnly(user, false);
+        entityManager.flush();
         entityManager.refresh(user, LockModeType.PESSIMISTIC_WRITE);
         return user;
     }

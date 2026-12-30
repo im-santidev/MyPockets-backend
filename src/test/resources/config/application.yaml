@@ -1,0 +1,21 @@
+# Values for the tests. This file overrides the main application.yaml and .env, so the tests need no
+# configuration. The database is replaced by the container of TestDatabase: a test without it cannot
+# connect, instead of reaching the database of the developer.
+spring:
+  profiles:
+    default: test
+  datasource:
+    url: jdbc:postgresql://localhost:1/tests_must_import_TestDatabase
+    username: test
+    password: test
+  jpa:
+    show-sql: false
+server:
+  port: 0
+  servlet:
+    context-path: /api
+app:
+  jwt:
+    secret: only-for-tests-0123456789-abcdefghij-0123456789
+  cors:
+    allowed-origins: http://localhost:4200

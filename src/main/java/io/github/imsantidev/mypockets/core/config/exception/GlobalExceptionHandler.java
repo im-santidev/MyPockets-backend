@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.core.PropertyReferenceException;
@@ -41,6 +42,13 @@ public class GlobalExceptionHandler {
      * PostgreSQL error codes caused by the request data: foreign key violation and unique violation.
      */
     private static final Set<String> CONFLICT_SQL_STATES = Set.of("23503", "23505");
+
+    /**
+     * PostgreSQL error codes of values that it cannot store or compare: text too long, date out of range
+     * and null character in a text. Other data errors, such as a division by zero, are bugs of the
+     * application.
+     */
+    private static final Set<String> INVALID_DATA_SQL_STATES = Set.of("22001", "22008", "22021");
 
     private final ErrorResponseFactory errorResponseFactory;
 
@@ -93,10 +101,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles malformed request bodies, parameters of the wrong type and sorting by an unknown field.
+     * Handles malformed request bodies and URL parameters, parameters of the wrong type and sorting by an
+     * unknown field.
      */
     @ExceptionHandler({ HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
-            PropertyReferenceException.class })
+            PropertyReferenceException.class, InvalidParameterException.class })
     public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex, HttpServletRequest request) {
         // The exception message is not logged because it may contain values sent by the user
         log.warn("Bad request on {} {}: {}", request.getMethod(), request.getRequestURI(),
@@ -125,8 +134,9 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles database constraint violations. Duplicates and broken references are returned as 409;
-     * any other violation is a server error, since the request should have been validated earlier.
+     * Handles data rejected by the database. Duplicates and broken references are returned as 409, and
+     * values that it does not support as 400; any other violation is a server error, since the request
+     * should have been validated earlier.
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrity(
@@ -136,6 +146,10 @@ public class GlobalExceptionHandler {
             // The exception message is not logged because it contains the conflicting values
             log.warn("Data conflict on {} {}: SQL state {}", request.getMethod(), request.getRequestURI(), sqlState);
             return build(HttpStatus.CONFLICT, "error.data.conflict", request, Map.of());
+        }
+        if (sqlState != null && INVALID_DATA_SQL_STATES.contains(sqlState)) {
+            log.warn("Invalid data on {} {}: SQL state {}", request.getMethod(), request.getRequestURI(), sqlState);
+            return build(HttpStatus.BAD_REQUEST, "error.request.invalid", request, Map.of());
         }
 
         return buildUnexpectedError(ex, request);

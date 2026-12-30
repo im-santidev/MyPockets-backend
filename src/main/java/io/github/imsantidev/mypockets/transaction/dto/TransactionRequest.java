@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import io.github.imsantidev.mypockets.core.validation.Money;
 import io.github.imsantidev.mypockets.transaction.entity.TransactionType;
 import io.github.imsantidev.mypockets.transaction.model.TransactionData;
-import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -20,8 +20,8 @@ public record TransactionRequest(
         UUID sourceAccountOid,
         UUID destinationAccountOid,
         UUID subcategoryOid,
-        @NotNull @Positive @Digits(integer = 17, fraction = 2) BigDecimal amount,
-        @Positive @Digits(integer = 17, fraction = 2) BigDecimal destinationAmount,
+        @NotNull @Positive @Money BigDecimal amount,
+        @Positive @Money BigDecimal destinationAmount,
         @NotNull LocalDate date,
         @Size(max = 255) String description) {
 

@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -35,6 +36,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TransactionQueryService implements ITransactionQueryService {
 
+    private static final Set<String> SORTABLE_FIELDS = Set.of("date", "amount", "type", "description", "createdAt",
+            "sourceAccount.name", "destinationAccount.name", "subcategory.name", "subcategory.category.name");
+
     private final TransactionRepository transactionRepository;
     private final IAccountQueryService accountQueryService;
 
@@ -53,7 +57,7 @@ public class TransactionQueryService implements ITransactionQueryService {
     @Override
     public Page<TransactionEntity> search(UUID userOid, TransactionFilter filter, Pageable pageable) {
         return transactionRepository.findAll(TransactionSpecifications.matching(userOid, filter),
-                StableSort.of(pageable));
+                StableSort.of(pageable, SORTABLE_FIELDS));
     }
 
     /**

@@ -14,30 +14,32 @@ import io.github.imsantidev.mypockets.account.repository.AccountRepository;
 import io.github.imsantidev.mypockets.account.service.IAccountCommandService;
 import io.github.imsantidev.mypockets.core.config.exception.MPException;
 import io.github.imsantidev.mypockets.user.entity.UserEntity;
-import io.github.imsantidev.mypockets.user.service.IUserQueryService;
+import io.github.imsantidev.mypockets.user.service.IUserCommandService;
 import lombok.RequiredArgsConstructor;
 
 /**
  * Changes the accounts of a user. Names are unique per user ignoring case, including archived
- * accounts, so restoring an account never creates a duplicate.
+ * accounts, so restoring an account never creates a duplicate. The database only rejects identical names,
+ * so the user is locked before checking one: otherwise two simultaneous requests could save "Nequi" and
+ * "NEQUI".
  */
 @Service
 @RequiredArgsConstructor
 public class AccountCommandService implements IAccountCommandService {
 
     private final AccountRepository accountRepository;
-    private final IUserQueryService userQueryService;
+    private final IUserCommandService userCommandService;
 
     @Transactional
     @Override
     public AccountEntity create(UUID userOid, String name, AccountType type, AccountCurrency currency,
             BigDecimal initialBalance) {
         validateBalance(type, initialBalance);
+        UserEntity user = userCommandService.lock(userOid);
         if (accountRepository.existsByUserOidAndNameIgnoreCase(userOid, AccountEntity.normalizeName(name))) {
             throw nameExists();
         }
 
-        UserEntity user = userQueryService.findByOid(userOid);
         AccountEntity account = AccountEntity.builder()
                 .user(user)
                 .name(name)
@@ -51,6 +53,7 @@ public class AccountCommandService implements IAccountCommandService {
     @Transactional
     @Override
     public AccountEntity update(UUID userOid, UUID accountOid, String name, BigDecimal initialBalance) {
+        userCommandService.lock(userOid);
         AccountEntity account = findAndLock(userOid, accountOid);
         validateBalance(account.getType(), initialBalance);
         if (accountRepository.existsByUserOidAndNameIgnoreCaseAndOidNot(

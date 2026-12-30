@@ -7,6 +7,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -21,11 +22,14 @@ import io.github.imsantidev.mypockets.auth.service.ISessionService;
 import io.github.imsantidev.mypockets.auth.service.ITokenService;
 import io.github.imsantidev.mypockets.core.config.exception.MPException;
 import io.github.imsantidev.mypockets.user.entity.UserEntity;
+import io.github.imsantidev.mypockets.user.service.IUserCommandService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * Manages the user sessions. Each session is kept alive by a refresh token that is replaced on every use.
+ * The user is always locked first, because deleting the tokens of a user does not see one that another
+ * request is saving at the same time, and that session would stay open.
  */
 @Slf4j
 @Service
@@ -37,9 +41,13 @@ public class SessionService implements ISessionService {
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final ITokenService tokenService;
+    private final IUserCommandService userCommandService;
     private final AuthProperties authProperties;
     private final SecureRandom secureRandom = new SecureRandom();
 
+    /**
+     * Opens a session. The caller must have locked the user and checked the credentials after that.
+     */
     @Transactional
     @Override
     public TokenPair open(UserEntity user) {
@@ -55,7 +63,7 @@ public class SessionService implements ISessionService {
     @Override
     public TokenPair refresh(String refreshToken) {
         Instant now = Instant.now();
-        RefreshTokenEntity current = refreshTokenRepository.findByTokenHash(hash(refreshToken))
+        RefreshTokenEntity current = findAndLock(refreshToken)
                 .orElseThrow(SessionService::invalidSession);
 
         if (current.isRevoked()) {
@@ -77,7 +85,7 @@ public class SessionService implements ISessionService {
     @Transactional
     @Override
     public void close(UUID userOid, String refreshToken) {
-        refreshTokenRepository.findByTokenHash(hash(refreshToken))
+        findAndLock(refreshToken)
                 .filter(token -> token.getUser().getOid().equals(userOid))
                 .ifPresent(token -> {
                     if (token.isRevoked()) {
@@ -91,7 +99,18 @@ public class SessionService implements ISessionService {
     @Transactional
     @Override
     public void closeAll(UUID userOid) {
+        userCommandService.lock(userOid);
         refreshTokenRepository.deleteAllByUserOid(userOid);
+    }
+
+    /**
+     * Locks the owner of the token and then the token, which may have changed while waiting for the lock.
+     */
+    private Optional<RefreshTokenEntity> findAndLock(String refreshToken) {
+        String tokenHash = hash(refreshToken);
+        return refreshTokenRepository.findUserOidByTokenHash(tokenHash)
+                .map(userCommandService::lock)
+                .flatMap(user -> refreshTokenRepository.findByTokenHash(tokenHash));
     }
 
     private void closeAllAfterReuse(RefreshTokenEntity token) {

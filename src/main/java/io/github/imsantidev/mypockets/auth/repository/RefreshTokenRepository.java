@@ -21,6 +21,12 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshTokenEntity
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<RefreshTokenEntity> findByTokenHash(String tokenHash);
 
+    /**
+     * Finds the owner of a token without loading or locking the token.
+     */
+    @Query("select t.user.oid from RefreshTokenEntity t where t.tokenHash = :tokenHash")
+    Optional<UUID> findUserOidByTokenHash(@Param("tokenHash") String tokenHash);
+
     @Modifying
     @Query("delete from RefreshTokenEntity t where t.user.oid = :userOid")
     void deleteAllByUserOid(@Param("userOid") UUID userOid);

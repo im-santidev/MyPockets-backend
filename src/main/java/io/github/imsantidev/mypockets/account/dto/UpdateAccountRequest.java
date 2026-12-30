@@ -2,7 +2,7 @@ package io.github.imsantidev.mypockets.account.dto;
 
 import java.math.BigDecimal;
 
-import jakarta.validation.constraints.Digits;
+import io.github.imsantidev.mypockets.core.validation.Money;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -12,5 +12,5 @@ import jakarta.validation.constraints.Size;
  */
 public record UpdateAccountRequest(
         @NotBlank @Size(max = 100) String name,
-        @NotNull @Digits(integer = 17, fraction = 2) BigDecimal initialBalance) {
+        @NotNull @Money BigDecimal initialBalance) {
 }

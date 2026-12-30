@@ -75,10 +75,20 @@ public class AuthService implements IAuthService {
         }
 
         return user
-                .filter(found -> passwordMatches && found.isActive())
-                .filter(found -> userCommandService.registerSuccessfulAttempt(found.getOid()))
-                .map(sessionService::open)
+                .filter(found -> passwordMatches)
+                .flatMap(found -> openSession(found.getOid(), passwordHash))
                 .orElseThrow(() -> new MPException("error.authorization.badCredentials", HttpStatus.UNAUTHORIZED));
+    }
+
+    /**
+     * Opens a session if the user can still log in. The password is verified before locking the user,
+     * because it is slow, so another request may have changed it in the meantime.
+     */
+    private Optional<TokenPair> openSession(UUID userOid, String verifiedPasswordHash) {
+        return transactionTemplate.execute(status -> Optional.of(userCommandService.lock(userOid))
+                .filter(user -> user.isActive() && user.getPasswordHash().equals(verifiedPasswordHash))
+                .filter(user -> userCommandService.registerSuccessfulAttempt(userOid))
+                .map(sessionService::open));
     }
 
     /**
@@ -108,9 +118,10 @@ public class AuthService implements IAuthService {
         if (user.isLocked(Instant.now())) {
             throw tooManyAttempts();
         }
-        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+        String verifiedPasswordHash = user.getPasswordHash();
+        if (!passwordEncoder.matches(request.currentPassword(), verifiedPasswordHash)) {
             userCommandService.registerFailedAttempt(userOid);
-            throw new MPException("error.user.currentPasswordIncorrect", HttpStatus.BAD_REQUEST);
+            throw currentPasswordIncorrect();
         }
         if (!userCommandService.registerSuccessfulAttempt(userOid)) {
             throw tooManyAttempts();
@@ -121,9 +132,17 @@ public class AuthService implements IAuthService {
 
         // Both changes are saved together, so an old session never survives the new password
         transactionTemplate.executeWithoutResult(status -> {
+            // Another request may have changed the password after it was verified
+            if (!userCommandService.lock(userOid).getPasswordHash().equals(verifiedPasswordHash)) {
+                throw currentPasswordIncorrect();
+            }
             userCommandService.changePassword(userOid, request.newPassword());
             sessionService.closeAll(userOid);
         });
+    }
+
+    private static MPException currentPasswordIncorrect() {
+        return new MPException("error.user.currentPasswordIncorrect", HttpStatus.BAD_REQUEST);
     }
 
     private static MPException tooManyAttempts() {

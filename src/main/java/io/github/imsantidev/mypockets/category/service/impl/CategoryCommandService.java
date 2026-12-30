@@ -15,12 +15,15 @@ import io.github.imsantidev.mypockets.category.repository.CategoryRepository;
 import io.github.imsantidev.mypockets.category.service.ICategoryCommandService;
 import io.github.imsantidev.mypockets.core.config.exception.MPException;
 import io.github.imsantidev.mypockets.user.entity.UserEntity;
+import io.github.imsantidev.mypockets.user.service.IUserCommandService;
 import io.github.imsantidev.mypockets.user.service.IUserQueryService;
 import lombok.RequiredArgsConstructor;
 
 /**
  * Changes the categories of a user and their subcategories. Names are unique ignoring case, including
- * archived ones: categories per user, and subcategories per category.
+ * archived ones: categories per user, and subcategories per category. The database only rejects identical
+ * names, so the user is locked before checking the name of a category, and the category before checking
+ * the name of a subcategory.
  */
 @Service
 @RequiredArgsConstructor
@@ -28,6 +31,7 @@ public class CategoryCommandService implements ICategoryCommandService {
 
     private final CategoryRepository categoryRepository;
     private final IUserQueryService userQueryService;
+    private final IUserCommandService userCommandService;
 
     /**
      * Gives a new user the starter categories.
@@ -45,16 +49,17 @@ public class CategoryCommandService implements ICategoryCommandService {
     @Transactional
     @Override
     public CategoryEntity create(UUID userOid, String categoryName, List<String> subcategoryNames) {
+        UserEntity user = userCommandService.lock(userOid);
         if (categoryRepository.existsByUserOidAndNameIgnoreCase(userOid, CategoryName.normalize(categoryName))) {
             throw categoryNameExists();
         }
-        UserEntity user = userQueryService.findByOid(userOid);
         return categoryRepository.save(build(user, categoryName, subcategoryNames));
     }
 
     @Transactional
     @Override
     public CategoryEntity rename(UUID userOid, UUID categoryOid, String categoryName) {
+        userCommandService.lock(userOid);
         CategoryEntity category = findAndLock(userOid, categoryOid);
         if (categoryRepository.existsByUserOidAndNameIgnoreCaseAndOidNot(
                 userOid, CategoryName.normalize(categoryName), categoryOid)) {

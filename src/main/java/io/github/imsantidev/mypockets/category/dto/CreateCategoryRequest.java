@@ -11,5 +11,5 @@ import jakarta.validation.constraints.Size;
  */
 public record CreateCategoryRequest(
         @NotBlank @Size(max = 100) String name,
-        @NotEmpty List<@NotBlank @Size(max = 100) String> subcategories) {
+        @NotEmpty @Size(max = 50) List<@NotBlank @Size(max = 100) String> subcategories) {
 }
